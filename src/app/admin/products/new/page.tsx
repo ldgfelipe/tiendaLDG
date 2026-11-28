@@ -76,8 +76,7 @@ function ProductForm() {
     } catch (error: any) {
       console.error('Error subiendo imagen:', error);
       // Error amigable
-      setImageError('No se pudo subir la imagen. Verifica la configuración de Firebase Storage.');
-      alert('Error al subir imagen: ' + (error.message || 'Error desconocido'));
+      setImageError('No se pudo subir la imagen: ' + (error.message || 'Error desconocido'));
     } finally {
       setLoading(false);
     }
@@ -346,9 +345,7 @@ function ProductForm() {
               <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded mb-4">
                 <p className="text-red-700">{imageError}</p>
                 <p className="text-sm text-red-500 mt-1">
-                  Las imágenes no se cargaron por configuración CORS. 
-                  Para arreglarlo, ve a Firebase Console → Storage → Settings → CORS
-                  y agrega: https://tienda22077--tiendaldg.us-east4.hosted.app
+                  Intenta nuevamente. Si el problema persiste, verifica que el archivo sea JPG, PNG o WebP y menor a 5MB.
                 </p>
               </div>
             )}

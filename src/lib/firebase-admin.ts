@@ -3,6 +3,7 @@
 // crear/actualizar/eliminar productos sin necesidad de un usuario autenticado.
 import { initializeApp, applicationDefault, getApps } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 
 // Inicializar solo una vez (Next.js puede recargar módulos en dev)
 if (!getApps().length) {
@@ -14,7 +15,10 @@ if (!getApps().length) {
 }
 
 const db = getFirestore();
+const storage = getStorage();
 const productsCollection = db.collection('products');
+
+export { storage as adminStorage };
 
 // Convertir timestamps de Firestore a Date/ISO para el frontend
 function serialize(doc: any) {

@@ -11,19 +11,19 @@ export async function GET(
 ) {
   try {
     const filePath = params.path.join('/');
+    const bucket = process.env.FIREBASE_STORAGE_BUCKET || 'tiendaldg.firebasestorage.app';
+
+    // Probar primero la URL pública de Google Storage (funciona si el archivo es público)
+    let storageUrl = `https://storage.googleapis.com/${bucket}/${filePath}`;
+    let response = await fetch(storageUrl, { method: 'GET' });
+
+    // Si falla, probar la URL de Firebase Storage (para archivos no públicos)
+    if (!response.ok) {
+      storageUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(filePath)}?alt=media`;
+      response = await fetch(storageUrl, { method: 'GET' });
+    }
     
-    // Construir URL de Firebase Storage
-    const storageUrl = `https://firebasestorage.googleapis.com/v0/b/${process.env.FIREBASE_STORAGE_BUCKET || 'tiendaldg.firebasestorage.app'}/o/${encodeURIComponent(filePath)}?alt=media`;
-    
-    console.log('[Image Proxy] Fetching:', storageUrl);
-    
-    // Hacer fetch al servidor de Firebase Storage desde nuestro backend
-    const response = await fetch(storageUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': 'image/*',
-      },
-    });
+    console.log('[Image Proxy] Fetching:', storageUrl, '->', response.status);
     
     if (!response.ok) {
       console.error('[Image Proxy] Error fetching image:', response.status);

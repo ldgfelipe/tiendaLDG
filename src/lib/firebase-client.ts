@@ -24,20 +24,27 @@ export class ImageUploadService {
 
   async uploadImage(file: File, path: string): Promise<string> {
     try {
-      // Crear referencia única
-      const storageRef = ref(this.bucket, path);
-      
-      // Compresión básica (opcional)
+      // Comprimir imagen antes de enviar
       const compressedFile = await this.compressImage(file);
-      
-      // Subir imagen
-      const snapshot = await uploadBytes(storageRef, compressedFile);
-      
-      // Obtener URL pública
-      const downloadURL = await getDownloadURL(snapshot.ref);
-      
-      // Retornar la URL absoluta
-      return downloadURL;
+
+      // Subir a través de nuestra API (Admin SDK) para evitar CORS y reglas de Storage
+      const formData = new FormData();
+      formData.append('file', compressedFile, file.name);
+      formData.append('path', path);
+
+      const response = await fetch('/api/upload-image', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Error del servidor al subir imagen');
+      }
+
+      // Retornar URL relativa del proxy para evitar CORS al mostrar
+      return data.proxyUrl || data.url;
     } catch (error) {
       console.error('Error subiendo imagen:', error);
       throw new Error('Error al subir la imagen: ' + (error as Error).message);
@@ -58,24 +65,21 @@ export class ImageUploadService {
    * Esto evita problemas de CORS cuando se carga la imagen
    */
   static convertToProxyUrl(firebaseUrl: string): string {
-    if (!firebaseUrl || firebaseUrl === '' || firebaseUrl.includes('//')) {
-      return firebaseUrl; // Si no es una URL de Firebase, retornarla tal cual
+    if (!firebaseUrl || firebaseUrl === '') return firebaseUrl;
+
+    // Si ya es una URL del proxy o relativa/local, dejarla tal cual
+    if (firebaseUrl.startsWith('/api/image-proxy/') || firebaseUrl.startsWith('/')) {
+      return firebaseUrl;
     }
-    
-    // Extraer la parte del path después de /o/ y antes del parámetro ?
-    const match = firebaseUrl.match(/\/o\/(.+?)\?/);
-    if (match && match[1]) {
-      const encodedPath = decodeURIComponent(match[1]);
-      return `/api/image-proxy/${encodedPath}`;
+
+    // URL de Firebase Storage: extraer ruta después de /o/
+    if (firebaseUrl.includes('firebasestorage.googleapis.com') || firebaseUrl.includes('storage.googleapis.com')) {
+      const match = firebaseUrl.match(/\/o\/([^?]+)/);
+      if (match && match[1]) {
+        return `/api/image-proxy/${decodeURIComponent(match[1])}`;
+      }
     }
-    
-    // Intentar otra forma de parseo
-    const parts = firebaseUrl.split('/o/');
-    if (parts.length > 1) {
-      const pathPart = parts[1].split('?')[0];
-      return `/api/image-proxy/${pathPart}`;
-    }
-    
+
     return firebaseUrl;
   }
 
