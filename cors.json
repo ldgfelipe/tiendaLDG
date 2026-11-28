@@ -1,7 +1,15 @@
 [
   {
-    "origin": ["https://tienda22077--tiendaldg.us-east4.hosted.app"],
-    "method": ["GET", "PUT", "POST", "DELETE"],
+    "origin": [
+      "https://tienda22077--tiendaldg.us-east4.hosted.app",
+      "https://tiendaldg.web.app",
+      "https://tiendaldg.firebaseapp.com",
+      "http://localhost:3000",
+      "http://localhost:3001",
+      "http://localhost:3002",
+      "http://localhost:3003"
+    ],
+    "method": ["GET", "PUT", "POST", "DELETE", "HEAD"],
     "header": ["*"],
     "maxAgeSeconds": 3600
   }

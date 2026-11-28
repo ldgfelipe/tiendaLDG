@@ -9,7 +9,7 @@ if (!getApps().length) {
   initializeApp({
     credential: applicationDefault(),
     projectId: process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'tiendaldg',
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'tiendaldg.appspot.com',
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'tiendaldg.firebasestorage.app',
   });
 }
 

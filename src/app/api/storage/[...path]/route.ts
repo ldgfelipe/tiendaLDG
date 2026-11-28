@@ -7,7 +7,7 @@ export async function GET(
 ) {
   try {
     const filePath = params.path.join('/');
-    const storageUrl = `https://firebasestorage.googleapis.com/v0/b/tiendaldg.appspot.com/o/${encodeURIComponent(filePath)}?alt=media`;
+    const storageUrl = `https://firebasestorage.googleapis.com/v0/b/${process.env.FIREBASE_STORAGE_BUCKET || 'tiendaldg.firebasestorage.app'}/o/${encodeURIComponent(filePath)}?alt=media`;
     
     // Si es una URL completa, úsala directamente
     if (filePath.startsWith('http')) {

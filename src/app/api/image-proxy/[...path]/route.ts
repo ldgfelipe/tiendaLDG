@@ -13,7 +13,7 @@ export async function GET(
     const filePath = params.path.join('/');
     
     // Construir URL de Firebase Storage
-    const storageUrl = `https://firebasestorage.googleapis.com/v0/b/tiendaldg.appspot.com/o/${encodeURIComponent(filePath)}?alt=media`;
+    const storageUrl = `https://firebasestorage.googleapis.com/v0/b/${process.env.FIREBASE_STORAGE_BUCKET || 'tiendaldg.firebasestorage.app'}/o/${encodeURIComponent(filePath)}?alt=media`;
     
     console.log('[Image Proxy] Fetching:', storageUrl);
     
