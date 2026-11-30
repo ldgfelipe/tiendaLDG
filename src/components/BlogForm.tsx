@@ -6,7 +6,12 @@ import dynamic from 'next/dynamic';
 import { BlogPost } from '@/types';
 import { useAdminAuth } from '@/components/AdminAuthWrapper';
 import { ImageUploadService } from '@/lib/firebase-client';
-import { BLOG_CATEGORIES, slugify, calculateReadTime } from '@/lib/blog-utils';
+import {
+  BLOG_CATEGORIES,
+  slugify,
+  calculateReadTime,
+  normalizeArticleHtml,
+} from '@/lib/blog-utils';
 
 const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
 import 'react-quill/dist/quill.snow.css';
@@ -45,6 +50,8 @@ export default function BlogForm({ initial, mode = 'create' }: BlogFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [editorMode, setEditorMode] = useState<'visual' | 'html'>('visual');
+  const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) router.replace('/admin/login');
@@ -230,31 +237,102 @@ export default function BlogForm({ initial, mode = 'create' }: BlogFormProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Artículo <span className="text-red-500">*</span>
-            </label>
-            <ReactQuill
-              theme="snow"
-              value={content}
-              onChange={setContent}
-              placeholder="Escribe aquí el artículo completo. Usa encabezados, listas, negritas y enlaces..."
-              className="bg-white rounded-lg"
-              modules={{
-                toolbar: [
-                  [{ header: [1, 2, 3, false] }],
-                  ['bold', 'italic', 'underline', 'strike'],
-                  [{ color: [] }, { background: [] }],
-                  [{ list: 'ordered' }, { list: 'bullet' }],
-                  [{ align: [] }],
-                  ['blockquote', 'code-block'],
-                  ['link', 'image'],
-                  ['clean'],
-                ],
-              }}
-            />
-            <p className="text-xs text-gray-500 mt-2">
-              Tiempo de lectura estimado: {calculateReadTime(content)} min
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Artículo <span className="text-red-500">*</span>
+              </label>
+              <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+                <button
+                  type="button"
+                  onClick={() => setEditorMode('visual')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    editorMode === 'visual'
+                      ? 'bg-white text-indigo-700 shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  ✏️ Visual
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditorMode('html')}
+                  className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                    editorMode === 'html'
+                      ? 'bg-white text-indigo-700 shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  &lt;/&gt; HTML
+                </button>
+              </div>
+            </div>
+
+            {editorMode === 'visual' ? (
+              <ReactQuill
+                theme="snow"
+                value={content}
+                onChange={setContent}
+                placeholder="Escribe aquí el artículo completo. Usa encabezados, listas, negritas y enlaces..."
+                className="bg-white rounded-lg"
+                modules={{
+                  toolbar: [
+                    [{ header: [1, 2, 3, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ color: [] }, { background: [] }],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    [{ align: [] }],
+                    ['blockquote', 'code-block'],
+                    ['link', 'image'],
+                    ['clean'],
+                  ],
+                }}
+              />
+            ) : (
+              <textarea
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={22}
+                spellCheck={false}
+                placeholder={`<h2>Título de la sección</h2>\n<p>Puedes pegar HTML completo con estilos inline:</p>\n<div style="background:#f5f3ff;border-left:4px solid #6366f1;padding:16px;border-radius:8px">\n  <strong>Nota:</strong> contenido destacado.\n</div>\n<img src="https://..." alt="..." />`}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg font-mono text-sm leading-relaxed focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+              />
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
+              <p className="text-xs text-gray-500">
+                Tiempo de lectura estimado: {calculateReadTime(content)} min
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowPreview((v) => !v)}
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+              >
+                {showPreview ? '▲ Ocultar vista previa' : '▼ Mostrar vista previa'}
+              </button>
+            </div>
+
+            {editorMode === 'visual' && (
+              <p className="text-xs text-gray-400 mt-1">
+                Tip: cambia a <strong>HTML</strong> si quieres pegar código con un diseño
+                personalizado. El editor visual puede simplificar HTML complejo.
+              </p>
+            )}
+
+            {showPreview && (
+              <div className="mt-3">
+                <p className="text-xs font-semibold text-gray-500 uppercase mb-2">
+                  Vista previa
+                </p>
+                <div
+                  className="blog-content bg-white border border-gray-200 rounded-lg p-6 max-h-96 overflow-y-auto"
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      normalizeArticleHtml(content) ||
+                      '<p class="text-gray-400">Sin contenido</p>',
+                  }}
+                />
+              </div>
+            )}
           </div>
         </section>
 

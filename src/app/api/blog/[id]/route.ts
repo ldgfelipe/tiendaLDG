@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blogFirestore } from '@/lib/firebase-admin';
+import { normalizeArticleHtml } from '@/lib/blog-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,6 +34,9 @@ export async function PUT(
     const body = await request.json();
     delete body.id;
     delete body.createdAt;
+    if (typeof body.content === 'string') {
+      body.content = normalizeArticleHtml(body.content);
+    }
     const updatedPost = await blogFirestore.update(params.id, body);
     return NextResponse.json({ post: updatedPost, success: true });
   } catch (error) {

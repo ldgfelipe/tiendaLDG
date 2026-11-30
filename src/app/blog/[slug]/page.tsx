@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { blogFirestore, productFirestore } from '@/lib/firebase-admin';
-import { BLOG_CATEGORIES } from '@/lib/blog-utils';
+import { BLOG_CATEGORIES, normalizeArticleHtml } from '@/lib/blog-utils';
 import BlogCard from '@/components/BlogCard';
 import ProductCard from '@/components/ProductCard';
 import { BlogPost, Product } from '@/types';
@@ -154,7 +154,7 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
         <div className="lg:col-span-3">
           <div
             className="blog-content bg-white rounded-xl shadow-sm p-6 md:p-10 text-gray-800"
-            dangerouslySetInnerHTML={{ __html: typedPost.content || '' }}
+            dangerouslySetInnerHTML={{ __html: normalizeArticleHtml(typedPost.content || '') }}
           />
 
           {typedPost.tags?.length > 0 && (

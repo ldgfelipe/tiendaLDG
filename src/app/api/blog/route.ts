@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blogFirestore } from '@/lib/firebase-admin';
-import { slugify, stripHtml, calculateReadTime } from '@/lib/blog-utils';
+import { slugify, stripHtml, calculateReadTime, normalizeArticleHtml } from '@/lib/blog-utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const content = body.content || '';
+    const content = normalizeArticleHtml(body.content || '');
     const excerpt = body.excerpt || stripHtml(content).slice(0, 180);
 
     const postData = {

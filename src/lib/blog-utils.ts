@@ -39,3 +39,24 @@ export function calculateReadTime(content: string): number {
   const words = stripHtml(content).split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
 }
+
+/**
+ * Normaliza HTML pegado en el editor.
+ * Si se pega un documento completo (<!DOCTYPE html><html>...<body>...</body></html>),
+ * extrae el contenido del body y conserva los <style> que estaban en el head.
+ */
+export function normalizeArticleHtml(html: string): string {
+  if (!html) return '';
+
+  const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+  if (!bodyMatch) {
+    return html.replace(/<!DOCTYPE[^>]*>/gi, '').trim();
+  }
+
+  const bodyContent = bodyMatch[1].trim();
+  const headStyles = [...html.matchAll(/<style[^>]*>[\s\S]*?<\/style>/gi)]
+    .map((match) => match[0])
+    .filter((styleTag) => !bodyContent.includes(styleTag));
+
+  return [...headStyles, bodyContent].join('\n').trim();
+}
