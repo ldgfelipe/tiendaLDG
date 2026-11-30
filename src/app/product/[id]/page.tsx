@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Product } from '@/types';
 import { productFirestore } from '@/lib/firebase-admin';
 import AffiliateButton from '@/components/AffiliateButton';
+import ProductImage from '@/components/ProductImage';
 import { AffiliateService } from '@/services/affiliate-service';
 
 export const dynamic = 'force-dynamic';
@@ -53,13 +54,10 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-6 md:p-8">
             {/* Imagen */}
             <div className="bg-gray-100 rounded-lg aspect-square overflow-hidden flex items-center justify-center">
-              <img
-                src={product.images?.[0] || product.image || '/placeholder-product.jpg'}
+              <ProductImage
+                src={product.images?.[0] || product.image}
                 alt={product.title}
                 className="w-full h-full object-contain"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/placeholder-product.jpg';
-                }}
               />
             </div>
 
