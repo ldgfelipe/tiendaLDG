@@ -1,55 +1,92 @@
+import Link from 'next/link';
 import { BlogPost } from '@/types';
 import BlogCard from '@/components/BlogCard';
+import { blogFirestore } from '@/lib/firebase-admin';
+import { BLOG_CATEGORIES } from '@/lib/blog-utils';
 
-export default function BlogPage() {
-  // En producción, veniría de Firestore
-  const posts: BlogPost[] = [];
-  
+export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: 'Blog | Guías, comparativas y reseñas - TiendaLDG',
+  description:
+    'Guías de compra, comparativas, reseñas, tendencias y trucos para elegir mejor. Recomendaciones de productos afiliados con IA.',
+};
+
+export default async function BlogPage({
+  searchParams,
+}: {
+  searchParams: { category?: string };
+}) {
+  const activeCategory = searchParams.category || '';
+  let posts: BlogPost[] = [];
+
+  try {
+    posts = (await blogFirestore.getAll({ status: 'published' })) as unknown as BlogPost[];
+    if (activeCategory) {
+      posts = posts.filter((post) => post.category === activeCategory);
+    }
+  } catch (error) {
+    console.error('Error cargando artículos del blog:', error);
+  }
+
   return (
     <div className="container mx-auto px-4 py-12">
-      {/* Header */}
       <header className="mb-10 text-center">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">
-          Blog de TiendaLDG
-        </h1>
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">Blog de TiendaLDG</h1>
         <p className="text-lg text-gray-600 max-w-3xl mx-auto">
-          Guías, comparativas y recomendaciones de productos afiliados 
-          generadas con inteligencia artificial
+          Guías, comparativas, reseñas, tendencias y trucos para comprar con inteligencia.
+          Contenido creado con IA y revisado por nuestro equipo.
         </p>
       </header>
 
-      {/* Categorías */}
-      <div className="flex gap-4 mb-8 overflow-x-auto pb-4">
-        {['Guías', 'Comparativas', 'Reseñas', 'Tendencias', 'Trucos'].map((cat) => (
-          <button key={cat} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-full hover:bg-indigo-600 hover:text-white transition-colors">
+      <nav className="flex gap-3 mb-10 overflow-x-auto pb-4 justify-start md:justify-center">
+        <Link
+          href="/blog"
+          className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            !activeCategory
+              ? 'bg-indigo-600 text-white'
+              : 'bg-gray-100 text-gray-700 hover:bg-indigo-600 hover:text-white'
+          }`}
+        >
+          Todos
+        </Link>
+        {BLOG_CATEGORIES.map((cat) => (
+          <Link
+            key={cat}
+            href={`/blog?category=${encodeURIComponent(cat)}`}
+            className={`whitespace-nowrap px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              activeCategory === cat
+                ? 'bg-indigo-600 text-white'
+                : 'bg-gray-100 text-gray-700 hover:bg-indigo-600 hover:text-white'
+            }`}
+          >
             {cat}
-          </button>
+          </Link>
         ))}
-      </div>
+      </nav>
 
-      {/* Grid de posts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {posts.length > 0 ? (
-          posts.map((post) => (
-            <BlogCard key={post.id} post={post} />
-          ))
-        ) : (
-          <div className="col-span-full text-center py-20">
-            <p className="text-gray-500 mb-4">Próximamente contenido del blog...</p>
-            <div className="animate-pulse">
-              <div className="h-4 w-64 bg-gray-300 rounded mx-auto mb-4" />
-              <div className="h-4 w-full bg-gray-300 rounded mb-2" />
-              <div className="h-4 w-5/6 bg-gray-300 rounded" />
-            </div>
-          </div>
-        )}
-      </div>
+      {posts.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {posts.map((post) => (
+            <BlogCard key={post.id || post.slug} post={post} />
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-20 bg-white rounded-xl shadow-sm">
+          <span className="text-5xl">📝</span>
+          <p className="text-gray-600 text-lg mt-4 mb-2">
+            {activeCategory
+              ? `No hay artículos en ${activeCategory} todavía`
+              : 'Aún no hay artículos publicados'}
+          </p>
+          <p className="text-gray-400 text-sm">
+            Pronto publicaremos nuevas guías, comparativas y recomendaciones.
+          </p>
+        </div>
+      )}
 
-      {/* Newsletter */}
       <section className="mt-16 bg-indigo-600 text-white rounded-xl p-8 text-center">
-        <h2 className="text-3xl font-bold mb-4">
-          ¿Quieres más recomendaciones?
-        </h2>
+        <h2 className="text-3xl font-bold mb-4">¿Quieres más recomendaciones?</h2>
         <p className="mb-6 max-w-md mx-auto">
           Suscríbete a nuestro newsletter y recibe las mejores ofertas directamente en tu email.
         </p>
@@ -59,7 +96,10 @@ export default function BlogPage() {
             placeholder="Tu email..."
             className="flex-1 px-4 py-3 rounded-full text-gray-800 focus:outline-none"
           />
-          <button type="submit" className="bg-white text-indigo-600 px-6 py-3 rounded-full font-bold hover:opacity-90 transition-colors">
+          <button
+            type="submit"
+            className="bg-white text-indigo-600 px-6 py-3 rounded-full font-bold hover:opacity-90 transition-colors"
+          >
             Suscribirse
           </button>
         </form>

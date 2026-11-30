@@ -14,7 +14,7 @@ export default function BlogCard({ post, featured = false }: BlogCardProps) {
       {/* Imagen destacada */}
       <div className="relative">
         <img
-          src={post.featuredImage || '/placeholder-blog.jpg'}
+          src={post.featuredImage || '/images/blog/blog-default.svg'}
           alt={post.title}
           className="w-full h-48 object-cover"
         />
@@ -36,7 +36,7 @@ export default function BlogCard({ post, featured = false }: BlogCardProps) {
       <div className="p-6">
         {/* Tags */}
         <div className="flex flex-wrap gap-2 mb-3">
-          {post.tags.slice(0, 3).map((tag, index) => (
+          {(post.tags || []).slice(0, 3).map((tag, index) => (
             <span key={index} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
               {tag}
             </span>
@@ -60,9 +60,13 @@ export default function BlogCard({ post, featured = false }: BlogCardProps) {
           <div className="flex items-center gap-4">
             <span>por {post.author}</span>
             <span>•</span>
-            <span>{new Date(post.publishedAt).toLocaleDateString('es-ES')}</span>
+            <span>
+              {post.publishedAt
+                ? new Date(post.publishedAt).toLocaleDateString('es-ES')
+                : ''}
+            </span>
             <span>•</span>
-            <span>{post.readTime} min</span>
+            <span>{post.readTime || 1} min</span>
           </div>
           
           <Link 

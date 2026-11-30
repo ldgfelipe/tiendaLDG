@@ -23,8 +23,8 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-3">Blog</h4>
             <ul className="space-y-2 text-sm">
               <li><Link href="/blog" className="hover:text-white">Artículos</Link></li>
-              <li><Link href="/guides" className="hover:text-white">Guías</Link></li>
-              <li><Link href="/comparison" className="hover:text-white">Comparativas</Link></li>
+              <li><Link href="/blog?category=Gu%C3%ADas" className="hover:text-white">Guías</Link></li>
+              <li><Link href="/blog?category=Comparativas" className="hover:text-white">Comparativas</Link></li>
             </ul>
           </div>
           <div>

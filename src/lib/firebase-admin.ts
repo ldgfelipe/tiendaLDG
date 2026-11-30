@@ -4,6 +4,7 @@
 import { initializeApp, applicationDefault, getApps } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
+import { slugify } from '@/lib/blog-utils';
 
 // Inicializar solo una vez (Next.js puede recargar módulos en dev)
 if (!getApps().length) {
@@ -17,22 +18,28 @@ if (!getApps().length) {
 const db = getFirestore();
 const storage = getStorage();
 const productsCollection = db.collection('products');
+const blogPostsCollection = db.collection('blogPosts');
 
 export { storage as adminStorage };
 
-// Convertir timestamps de Firestore a Date/ISO para el frontend
-function serialize(doc: any) {
-  const data = doc.data();
+// Convertir timestamps de Firestore a ISO para el frontend
+function serializeValues(data: any) {
   const serialized: any = { ...data };
 
   for (const key of Object.keys(serialized)) {
     const value = serialized[key];
     if (value && typeof value.toDate === 'function') {
       serialized[key] = value.toDate().toISOString();
+    } else if (value instanceof Date) {
+      serialized[key] = value.toISOString();
     }
   }
 
-  return { id: doc.id, ...serialized };
+  return serialized;
+}
+
+function serialize(doc: any) {
+  return { id: doc.id, ...serializeValues(doc.data() || {}) };
 }
 
 export const productFirestore = {
@@ -80,6 +87,78 @@ export const productFirestore = {
       clickCount: FieldValue.increment(1),
       lastUpdated: new Date(),
     });
+    return { success: true };
+  },
+};
+
+// Helper para artículos del blog
+export const blogFirestore = {
+  async create(postData: any) {
+    const id = postData.id || Date.now().toString();
+    const docRef = blogPostsCollection.doc(id);
+    const now = new Date();
+    const post: any = {
+      ...postData,
+      id,
+      slug: postData.slug || slugify(postData.title || 'articulo'),
+      publishedAt: postData.publishedAt ? new Date(postData.publishedAt) : now,
+      createdAt: now,
+      updatedAt: now,
+    };
+    delete post.lastUpdated;
+    await docRef.set(post);
+    return serializeValues(post);
+  },
+
+  async getAll(filters?: { category?: string; status?: string }) {
+    // Usamos un solo where para no requerir índices compuestos; el otro filtro se aplica en memoria.
+    let query: any = blogPostsCollection;
+    if (filters?.status) query = query.where('status', '==', filters.status);
+    else if (filters?.category) query = query.where('category', '==', filters.category);
+
+    const snapshot = await query.get();
+    let docs = snapshot.docs.map(serialize) as any[];
+
+    if (filters?.category && filters?.status) {
+      docs = docs.filter((post) => post.category === filters.category);
+    }
+
+    return docs.sort((a, b) => {
+      const dateA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
+      const dateB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
+      return dateB - dateA;
+    });
+  },
+
+  async getById(id: string) {
+    const doc = await blogPostsCollection.doc(id).get();
+    if (!doc.exists) return null;
+    return serialize(doc);
+  },
+
+  async getBySlug(slug: string) {
+    const snapshot = await blogPostsCollection.where('slug', '==', slug).limit(1).get();
+    if (snapshot.empty) return null;
+    return serialize(snapshot.docs[0]);
+  },
+
+  async update(id: string, data: any) {
+    const docRef = blogPostsCollection.doc(id);
+    const updateData: any = { ...data, updatedAt: new Date() };
+    delete updateData.id;
+    delete updateData.createdAt;
+    if (data.publishedAt) {
+      updateData.publishedAt = new Date(data.publishedAt);
+    } else {
+      delete updateData.publishedAt;
+    }
+    await docRef.update(updateData);
+    const updated = await this.getById(id);
+    return serializeValues({ id, ...updated, ...updateData });
+  },
+
+  async delete(id: string) {
+    await blogPostsCollection.doc(id).delete();
     return { success: true };
   },
 };

@@ -10,7 +10,7 @@ export default function Header() {
     { name: 'Inicio', href: '/', category: 'home' },
     { name: 'Productos', href: '/products', category: 'productos' },
     { name: 'Blog', href: '/blog', category: 'blog' },
-    { name: 'Guías', href: '/guides', category: 'guías' },
+    { name: 'Guías', href: '/blog?category=Gu%C3%ADas', category: 'guías' },
     { name: 'Contacto', href: '/contact', category: 'contacto' }
   ];
 

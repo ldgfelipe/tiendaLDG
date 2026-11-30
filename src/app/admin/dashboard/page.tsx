@@ -9,7 +9,23 @@ export default function AdminDashboard() {
   const router = useRouter();
   
   const [products, setProducts] = useState<any[]>([]);
+  const [posts, setPosts] = useState<any[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
+
+  // Cargar resumen desde Firestore
+  useEffect(() => {
+    if (!user) return;
+    setLoadingProducts(true);
+    Promise.all([fetch('/api/products'), fetch('/api/blog')])
+      .then(async ([productsRes, postsRes]) => {
+        const productsData = await productsRes.json();
+        const postsData = await postsRes.json();
+        setProducts(productsData.products || []);
+        setPosts(postsData.posts || []);
+      })
+      .catch((error) => console.error('Error cargando resumen:', error))
+      .finally(() => setLoadingProducts(false));
+  }, [user]);
 
   // Redirigir si no autenticado
   useEffect(() => {
@@ -60,10 +76,14 @@ export default function AdminDashboard() {
 
       {/* Stats */}
       <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           <div className="bg-white p-4 rounded-lg shadow">
             <p className="text-sm text-gray-500">Productos</p>
             <p className="text-2xl font-bold text-purple-600">{products.length}</p>
+          </div>
+          <div className="bg-white p-4 rounded-lg shadow">
+            <p className="text-sm text-gray-500">Artículos</p>
+            <p className="text-2xl font-bold text-indigo-600">{posts.length}</p>
           </div>
           <div className="bg-white p-4 rounded-lg shadow">
             <p className="text-sm text-gray-500">Clicks</p>
@@ -86,6 +106,18 @@ export default function AdminDashboard() {
             className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium"
           >
             + Agregar Producto
+          </a>
+          <a
+            href="/admin/blog"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium"
+          >
+            📝 Gestionar Blog
+          </a>
+          <a
+            href="/admin/blog/new"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium"
+          >
+            + Nuevo Artículo
           </a>
           <a
             href="/admin/settings/ai-configuration"
