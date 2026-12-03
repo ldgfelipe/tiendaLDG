@@ -1,7 +1,10 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Product } from '@/types';
 import { productFirestore } from '@/lib/firebase-admin';
+import { absoluteUrl } from '@/lib/seo';
+import { stripHtml } from '@/lib/blog-utils';
 import AffiliateButton from '@/components/AffiliateButton';
 import ProductImage from '@/components/ProductImage';
 import { AffiliateService } from '@/services/affiliate-service';
@@ -16,6 +19,45 @@ async function getProduct(id: string): Promise<Product | null> {
     console.error('Error cargando producto:', error);
     return null;
   }
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { id: string };
+}): Promise<Metadata> {
+  const product = await getProduct(params.id);
+
+  if (!product) {
+    return { title: 'Producto no encontrado | TiendaLDG' };
+  }
+
+  const description = (
+    product.aiSummary ||
+    stripHtml(product.description) ||
+    `Descubre ${product.title} en TiendaLDG. Precio, características y enlace a la tienda original.`
+  ).slice(0, 160);
+
+  const image = product.images?.[0] || product.image;
+
+  return {
+    title: `${product.title} | TiendaLDG`,
+    description,
+    alternates: { canonical: `/product/${product.id}` },
+    openGraph: {
+      type: 'website',
+      title: product.title,
+      description,
+      url: absoluteUrl(`/product/${product.id}`),
+      images: image ? [absoluteUrl(image)] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: product.title,
+      description,
+      images: image ? [absoluteUrl(image)] : undefined,
+    },
+  };
 }
 
 export default async function ProductDetailPage({ params }: { params: { id: string } }) {
@@ -38,8 +80,43 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
       ? 'MercadoLibre'
       : product.affiliateProvider?.charAt(0).toUpperCase() + product.affiliateProvider?.slice(1) || 'Tienda';
 
+  const productImages = Array.from(
+    new Set([...(product.images || []), product.image].filter(Boolean))
+  ).map((image) => absoluteUrl(image as string));
+
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.title,
+    description: stripHtml(product.description),
+    image: productImages,
+    sku: product.id,
+    category: product.category?.[0],
+    offers: {
+      '@type': 'Offer',
+      url: absoluteUrl(`/product/${product.id}`),
+      priceCurrency: 'USD',
+      price: product.price,
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+    },
+    ...(product.reviewCount > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.rating,
+            reviewCount: product.reviewCount,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       <div className="container mx-auto px-4 max-w-5xl">
         {/* Breadcrumb */}
         <nav className="text-sm text-gray-500 mb-6">

@@ -120,6 +120,12 @@ export default function AdminDashboard() {
             + Nuevo Artículo
           </a>
           <a
+            href="/admin/seo"
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium"
+          >
+            🔍 SEO y Sitemap
+          </a>
+          <a
             href="/admin/settings/ai-configuration"
             className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium"
           >

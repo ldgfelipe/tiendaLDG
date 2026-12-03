@@ -3,13 +3,12 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { blogFirestore, productFirestore } from '@/lib/firebase-admin';
 import { BLOG_CATEGORIES, normalizeArticleHtml } from '@/lib/blog-utils';
+import { absoluteUrl } from '@/lib/seo';
 import BlogCard from '@/components/BlogCard';
 import ProductCard from '@/components/ProductCard';
 import { BlogPost, Product } from '@/types';
 
 export const dynamic = 'force-dynamic';
-
-const BASE_URL = 'https://tienda22077--tiendaldg.us-east4.hosted.app';
 
 export async function generateMetadata({
   params,
@@ -25,14 +24,14 @@ export async function generateMetadata({
       description: post.seoDescription || post.excerpt,
       keywords: post.tags || [],
       alternates: {
-        canonical: post.canonicalUrl || `${BASE_URL}/blog/${post.slug}`,
+        canonical: post.canonicalUrl || absoluteUrl(`/blog/${post.slug}`),
       },
       openGraph: {
         title: post.title,
         description: post.excerpt,
         type: 'article',
-        url: `${BASE_URL}/blog/${post.slug}`,
-        images: post.featuredImage ? [post.featuredImage] : [],
+        url: absoluteUrl(`/blog/${post.slug}`),
+        images: post.featuredImage ? [absoluteUrl(post.featuredImage)] : [],
       },
     };
   } catch {
@@ -85,7 +84,7 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
     datePublished: typedPost.publishedAt,
     author: { '@type': 'Person', name: typedPost.author },
     publisher: { '@type': 'Organization', name: 'TiendaLDG' },
-    mainEntityOfPage: `${BASE_URL}/blog/${typedPost.slug}`,
+    mainEntityOfPage: absoluteUrl(`/blog/${typedPost.slug}`),
   };
 
   return (

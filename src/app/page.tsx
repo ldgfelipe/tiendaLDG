@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import { productFirestore } from '@/lib/firebase-admin';
 
 export const dynamic = 'force-dynamic'; // Cargar productos guardados en cada petición
+
+export const metadata: Metadata = {
+  title: 'TiendaLDG - Referidos Premium de Alta Calidad',
+  description:
+    'Descubre los mejores productos de referidos verificados con recomendaciones de IA. Envíos gratis, garantía de devolución y precios optimizados.',
+  alternates: { canonical: '/' },
+};
 
 async function getFeaturedProducts(): Promise<Product[]> {
   try {

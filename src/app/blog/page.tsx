@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BlogPost } from '@/types';
 import BlogCard from '@/components/BlogCard';
@@ -6,10 +7,17 @@ import { BLOG_CATEGORIES } from '@/lib/blog-utils';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-  title: 'Blog | Guías, comparativas y reseñas - TiendaLDG',
+export const metadata: Metadata = {
+  title: 'Blog: guías, comparativas y reseñas | TiendaLDG',
   description:
     'Guías de compra, comparativas, reseñas, tendencias y trucos para elegir mejor. Recomendaciones de productos afiliados con IA.',
+  alternates: { canonical: '/blog' },
+  openGraph: {
+    type: 'website',
+    title: 'Blog de TiendaLDG',
+    description:
+      'Guías de compra, comparativas, reseñas, tendencias y trucos para elegir mejor.',
+  },
 };
 
 export default async function BlogPage({

@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import SearchBar from '@/components/SearchBar';
 import { productFirestore } from '@/lib/firebase-admin';
+
+export const metadata: Metadata = {
+  title: 'Productos recomendados | TiendaLDG',
+  description:
+    'Explora nuestro catálogo de productos de referidos verificados: tecnología, ropa, calzado, hogar y más, con precios y enlaces a la tienda original.',
+  alternates: { canonical: '/products' },
+};
 
 interface ProductPageProps {
   searchParams?: {
