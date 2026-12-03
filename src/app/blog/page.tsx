@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BlogPost } from '@/types';
 import BlogCard from '@/components/BlogCard';
+import NewsletterForm from '@/components/NewsletterForm';
 import { blogFirestore } from '@/lib/firebase-admin';
 import { BLOG_CATEGORIES } from '@/lib/blog-utils';
 
@@ -98,19 +99,7 @@ export default async function BlogPage({
         <p className="mb-6 max-w-md mx-auto">
           Suscríbete a nuestro newsletter y recibe las mejores ofertas directamente en tu email.
         </p>
-        <form className="flex gap-4 max-w-md mx-auto">
-          <input
-            type="email"
-            placeholder="Tu email..."
-            className="flex-1 px-4 py-3 rounded-full text-gray-800 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="bg-white text-indigo-600 px-6 py-3 rounded-full font-bold hover:opacity-90 transition-colors"
-          >
-            Suscribirse
-          </button>
-        </form>
+        <NewsletterForm source="blog" />
       </section>
     </div>
   );

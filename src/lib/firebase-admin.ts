@@ -19,6 +19,7 @@ const db = getFirestore();
 const storage = getStorage();
 const productsCollection = db.collection('products');
 const blogPostsCollection = db.collection('blogPosts');
+const newsletterCollection = db.collection('newsletterSubscribers');
 
 export { storage as adminStorage };
 
@@ -159,6 +160,75 @@ export const blogFirestore = {
 
   async delete(id: string) {
     await blogPostsCollection.doc(id).delete();
+    return { success: true };
+  },
+};
+
+export const NEWSLETTER_STATUSES = ['active', 'unsubscribed', 'bounced'] as const;
+export type NewsletterStatus = (typeof NEWSLETTER_STATUSES)[number];
+
+// Suscriptores del newsletter (formulario del blog, etc.)
+export const newsletterFirestore = {
+  async subscribe(rawEmail: string, source = 'blog') {
+    const email = rawEmail.trim().toLowerCase();
+    const snapshot = await newsletterCollection.where('email', '==', email).limit(1).get();
+
+    if (!snapshot.empty) {
+      const doc = snapshot.docs[0];
+      const existing = doc.data() || {};
+      await doc.ref.update({
+        status: 'active',
+        subscriptionDate: new Date(),
+        source,
+      });
+      return {
+        created: false,
+        subscriber: serializeValues({
+          id: doc.id,
+          ...existing,
+          status: 'active',
+          subscriptionDate: new Date(),
+          source,
+        }),
+      };
+    }
+
+    const id = Date.now().toString();
+    const subscriber = {
+      id,
+      email,
+      subscriptionDate: new Date(),
+      source,
+      preferences: [] as string[],
+      status: 'active' as NewsletterStatus,
+    };
+
+    await newsletterCollection.doc(id).set(subscriber);
+    return { created: true, subscriber: serializeValues(subscriber) };
+  },
+
+  async getAll(filters?: { status?: string }) {
+    let query: any = newsletterCollection;
+    if (filters?.status) query = query.where('status', '==', filters.status);
+
+    const snapshot = await query.get();
+    const docs = snapshot.docs.map(serialize) as any[];
+
+    return docs.sort((a, b) => {
+      const dateA = a.subscriptionDate ? new Date(a.subscriptionDate).getTime() : 0;
+      const dateB = b.subscriptionDate ? new Date(b.subscriptionDate).getTime() : 0;
+      return dateB - dateA;
+    });
+  },
+
+  async updateStatus(id: string, status: NewsletterStatus) {
+    await newsletterCollection.doc(id).update({ status });
+    const doc = await newsletterCollection.doc(id).get();
+    return serialize(doc);
+  },
+
+  async delete(id: string) {
+    await newsletterCollection.doc(id).delete();
     return { success: true };
   },
 };
