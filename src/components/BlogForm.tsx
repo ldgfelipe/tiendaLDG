@@ -445,7 +445,7 @@ export default function BlogForm({ initial, mode = 'create' }: BlogFormProps) {
                 className={inputClass}
                 value={canonicalUrl}
                 onChange={(e) => setCanonicalUrl(e.target.value)}
-                placeholder="https://tienda22077--tiendaldg.us-east4.hosted.app/blog/..."
+                placeholder="https://tiendaldg.store/blog/..."
               />
             </div>
           </div>

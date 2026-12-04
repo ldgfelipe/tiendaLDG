@@ -1,6 +1,6 @@
 // Utilidades SEO compartidas (cliente y servidor). No importar firebase-admin aquí.
 
-export const FALLBACK_SITE_URL = 'https://tienda22077--tiendaldg.us-east4.hosted.app';
+export const FALLBACK_SITE_URL = 'https://tiendaldg.store';
 
 /** Valida una URL absoluta y descarta localhost para no generar canonicals erróneos en producción. */
 function sanitizeSiteUrl(value?: string): string | null {
@@ -17,7 +17,7 @@ function sanitizeSiteUrl(value?: string): string | null {
 /**
  * URL base del sitio.
  * Se puede sobrescribir con NEXT_PUBLIC_SITE_URL cuando se conecte un dominio propio.
- * En producción, si la variable apunta a localhost, se usa el dominio de App Hosting.
+ * En producción, si la variable apunta a localhost, se usa tiendaldg.store.
  */
 export const SITE_URL =
   sanitizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) || FALLBACK_SITE_URL;
@@ -84,7 +84,10 @@ export function xmlResponse(xml: string, status = 200): Response {
     status,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400',
+      // Los sitemaps se generan desde Firestore en cada petición.
+      // Caché corta (60 s) para que productos y artículos nuevos aparezcan casi al instante,
+      // sin castigar la base de datos con cada visita de los rastreadores.
+      'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300',
     },
   });
 }

@@ -346,8 +346,9 @@ export default function AdminSeoPage() {
             </a>
           </p>
           <p className="mt-2 text-xs text-gray-400">
-            Los sitemaps se regeneran en cada petición y se cachean hasta 1 hora en el CDN. Si
-            agregaste contenido y no lo ves, espera unos minutos o vuelve a analizar.
+            Los sitemaps se regeneran en cada petición y se cachean solo 60 segundos en el CDN.
+            Al guardar un producto o publicar un artículo aparece automáticamente; si no lo ves,
+            pulsa «Analizar sitemap» o espera un minuto.
           </p>
         </section>
       </main>

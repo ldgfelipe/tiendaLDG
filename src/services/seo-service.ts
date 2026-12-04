@@ -3,7 +3,7 @@ import { SEOMetadata } from '@/types';
 
 export class SEOService {
   private siteName = 'TiendaLDG';
-  private siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  private siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://tiendaldg.store';
 
   // Generar metadatos SEO para página de producto
   generateProductSEO(

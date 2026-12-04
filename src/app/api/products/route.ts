@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
       commission: body.commission || 0,
       lastUpdated: new Date(),
       seoKeywords: body.seoKeywords || [],
-      aiSummary: body.aiSummary || body.description,
+      aiSummary: body.aiSummary || body.description || '',
       targetAudience: body.targetAudience || [],
       features: body.features || [],
       pros: body.pros || [],

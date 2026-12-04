@@ -11,7 +11,11 @@ async function setCors() {
   
   const corsConfig = [
     {
-      origin: ['https://tienda22077--tiendaldg.us-east4.hosted.app'],
+      origin: [
+        'https://tiendaldg.store',
+        'https://www.tiendaldg.store',
+        'https://tienda22077--tiendaldg.us-east4.hosted.app',
+      ],
       method: ['GET', 'PUT', 'POST', 'DELETE'],
       responseHeader: ['*'],
       maxAgeSeconds: 3600
@@ -22,7 +26,7 @@ async function setCors() {
     // Verificar si el bucket existe y actualizar CORS
     await storage.bucket(BUCKET).setCorsConfiguration(corsConfig);
     console.log(`✅ CORS configured for bucket: ${BUCKET}`);
-    console.log(`   Origin: https://tienda22077--tiendaldg.us-east4.hosted.app`);
+    console.log(`   Origins: https://tiendaldg.store, https://www.tiendaldg.store, https://tienda22077--tiendaldg.us-east4.hosted.app`);
     console.log(`   Methods: GET, PUT, POST, DELETE`);
     return true;
   } catch (error) {
