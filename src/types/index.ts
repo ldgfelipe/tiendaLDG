@@ -14,6 +14,10 @@ export interface Product {
   reviewCount: number;
   clickCount?: number;
   affiliateProvider: string;
+  /** Marca real del producto (p. ej. Clip, Tactica, Shendy Vendy). */
+  brand?: string;
+  /** Stock disponible. Si no se conoce, no se afirma disponibilidad. */
+  stock?: number;
   commission: number;
   lastUpdated: Date;
   seoKeywords: string[];

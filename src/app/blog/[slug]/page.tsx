@@ -6,6 +6,7 @@ import { BLOG_CATEGORIES, normalizeArticleHtml } from '@/lib/blog-utils';
 import { absoluteUrl } from '@/lib/seo';
 import BlogCard from '@/components/BlogCard';
 import ProductCard from '@/components/ProductCard';
+import AadsBanner from '@/components/AadsBanner';
 import { BlogPost, Product } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -187,6 +188,8 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
               </div>
             </section>
           )}
+
+          <AadsBanner />
         </div>
 
         {/* Sidebar */}

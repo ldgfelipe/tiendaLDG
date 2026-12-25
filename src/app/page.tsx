@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
+import SearchBar from '@/components/SearchBar';
 import { productFirestore } from '@/lib/firebase-admin';
 
 export const dynamic = 'force-dynamic'; // Cargar productos guardados en cada petición
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic'; // Cargar productos guardados en cada pe
 export const metadata: Metadata = {
   title: 'TiendaLDG - Referidos Premium de Alta Calidad',
   description:
-    'Descubre los mejores productos de referidos verificados con recomendaciones de IA. Envíos gratis, garantía de devolución y precios optimizados.',
+    'Descubre productos de referidos verificados con recomendaciones de IA. Reseñas, comparativas y guías con enlaces a la tienda original.',
   alternates: { canonical: '/' },
 };
 
@@ -43,18 +44,15 @@ export default async function Home() {
       <section className="bg-gradient-to-br from-purple-600 to-indigo-600 text-white py-20">
         <div className="container mx-auto px-4 text-center">
           <h1 className="text-5xl font-bold mb-6">
-            Ropa y Calzado Premium
+            Productos recomendados
           </h1>
           <p className="text-xl mb-10 max-w-2xl mx-auto">
-            Descubre los mejores productos verificados con reseñas auténticas
+            Descubre productos verificados con reseñas auténticas y enlaces a
+            la tienda original
           </p>
 
-          <div className="max-w-md mx-auto">
-            <input
-              type="text"
-              placeholder="Buscar productos, marcas, características..."
-              className="w-full px-6 py-4 rounded-full text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-300"
-            />
+          <div className="max-w-2xl mx-auto">
+            <SearchBar placeholder="Buscar productos, marcas, características..." />
           </div>
         </div>
       </section>
@@ -68,13 +66,13 @@ export default async function Home() {
               Aún no hay productos
             </h2>
             <p className="text-gray-600 mb-6">
-              Los productos que agregues desde el panel de administración aparecerán aquí.
+              Los productos que se publiquen desde el panel de administración aparecerán aquí.
             </p>
             <a
-              href="/admin/products/new"
+              href="/products"
               className="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-6 py-3 rounded-full"
             >
-              Agregar el primer producto
+              Explorar el catálogo
             </a>
           </div>
         </section>
@@ -131,11 +129,23 @@ export default async function Home() {
             ¿Tienes un producto que recomendar?
           </h2>
           <p className="text-lg mb-6 max-w-2xl mx-auto">
-            Usa nuestro chat de IA para obtener recomendaciones personalizadas
+            Explora el catálogo y el blog: reseñas, comparativas y guías para
+            elegir bien antes de comprar
           </p>
-          <button className="bg-white text-purple-600 font-bold px-8 py-3 rounded-full hover:scale-105 transition-transform">
-            Hablar con IA
-          </button>
+          <div className="flex flex-wrap justify-center gap-4">
+            <a
+              href="/products"
+              className="bg-white text-purple-600 font-bold px-8 py-3 rounded-full hover:scale-105 transition-transform"
+            >
+              Ver productos recomendados
+            </a>
+            <a
+              href="/blog"
+              className="bg-purple-800 text-white font-bold px-8 py-3 rounded-full hover:scale-105 transition-transform"
+            >
+              Leer el blog
+            </a>
+          </div>
         </div>
       </section>
     </div>

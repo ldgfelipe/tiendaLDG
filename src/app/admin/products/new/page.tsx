@@ -12,7 +12,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AdminAuthProvider, useAdminAuth } from '@/components/AdminAuthWrapper';
-import { ImageUploadService } from '@/lib/firebase-client';
+import { ImageUploadService, getAdminAuthHeaders } from '@/lib/firebase-client';
 import dynamic from 'next/dynamic';
 
 // Cargar react-quill dinámicamente para evitar problemas de SSR
@@ -30,6 +30,7 @@ function ProductForm() {
   const [mode, setMode] = useState<'url' | 'manual'>('url');
   const [affiliateUrl, setAffiliateUrl] = useState('');
   const [title, setTitle] = useState('');
+  const [brand, setBrand] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('0');
   const [category, setCategory] = useState('');
@@ -90,7 +91,10 @@ function ProductForm() {
     try {
       const res = await fetch('/api/scrape-product', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await getAdminAuthHeaders()),
+        },
         body: JSON.stringify({ url: affiliateUrl }),
       });
       
@@ -118,10 +122,11 @@ function ProductForm() {
     }
   };
 
-  // Detectar proveedor desde la URL de referido
+  // Detectar proveedor desde la URL de referido. Incluye meli.la, el
+  // acortador de Mercado Libre, que antes se clasificaba como 'other'.
   const detectProvider = (url: string): string => {
     const lower = url.toLowerCase();
-    if (lower.includes('mercadolibre') || lower.includes('mercadolibre.com')) return 'mercadolibre';
+    if (lower.includes('mercadolibre') || lower.includes('meli.la')) return 'mercadolibre';
     if (lower.includes('amazon') || lower.includes('amzn.to')) return 'amazon';
     if (lower.includes('ebay')) return 'ebay';
     if (lower.includes('walmart')) return 'walmart';
@@ -153,6 +158,7 @@ function ProductForm() {
         category: [category || 'Sin categoría'],
         affiliateLink: affiliateUrl,
         affiliateProvider: detectProvider(affiliateUrl),
+        brand: brand.trim() || undefined,
         image: uploadedImages[0] || '/placeholder-product.jpg',
         images: uploadedImages.length ? uploadedImages : ['/placeholder-product.jpg'],
         rating: 0,
@@ -169,7 +175,10 @@ function ProductForm() {
 
       const res = await fetch('/api/products', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await getAdminAuthHeaders()),
+        },
         body: JSON.stringify(productData),
       });
 
@@ -258,6 +267,13 @@ function ProductForm() {
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder="Nombre del producto"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-3"
+              />
+              <input
+                type="text"
+                value={brand}
+                onChange={e => setBrand(e.target.value)}
+                placeholder="Marca (ej. Clip, Tactica)"
                 className="w-full px-4 py-3 border border-gray-300 rounded-lg mb-3"
               />
               

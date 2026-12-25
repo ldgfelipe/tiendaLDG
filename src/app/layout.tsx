@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'TiendaLDG - Referidos Premium de Alta Calidad',
   description:
-    'Descubre los mejores productos de referidos verificados con recomendaciones de IA. Envíos gratis, garantía de devolución y precios optimizados.',
+    'Descubre los mejores productos de referidos verificados con recomendaciones de IA. Reseñas, comparativas y guías con enlaces a la tienda original.',
   keywords: [
     'referidos',
     'afiliados',
@@ -23,8 +23,6 @@ export const metadata: Metadata = {
     'calzado',
     'moda',
     'recomendaciones IA',
-    'envíos gratis',
-    'garantía devolución',
   ],
   openGraph: {
     type: 'website',

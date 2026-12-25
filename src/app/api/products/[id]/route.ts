@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { productFirestore } from '@/lib/firebase-admin';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     const { id } = params;
     await productFirestore.delete(id);
@@ -45,6 +49,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     const { id } = params;
     const body = await request.json();

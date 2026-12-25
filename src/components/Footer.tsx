@@ -15,8 +15,8 @@ export default function Footer() {
             <h4 className="text-white font-semibold mb-3">Productos</h4>
             <ul className="space-y-2 text-sm">
               <li><Link href="/products" className="hover:text-white">Todos los productos</Link></li>
-              <li><Link href="/products/tecnologia" className="hover:text-white">Tecnología</Link></li>
-              <li><Link href="/products/fitness" className="hover:text-white">Fitness</Link></li>
+              <li><Link href="/products?category=Tecnolog%C3%ADa" className="hover:text-white">Tecnología</Link></li>
+              <li><Link href="/products?category=Deportes" className="hover:text-white">Deportes</Link></li>
             </ul>
           </div>
           <div>

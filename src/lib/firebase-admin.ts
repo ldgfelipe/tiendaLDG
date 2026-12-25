@@ -1,7 +1,10 @@
 // Admin SDK de Firebase para las API routes del servidor.
-// El Admin SDK omite las reglas de seguridad de Firestore, por lo que permite
-// crear/actualizar/eliminar productos sin necesidad de un usuario autenticado.
+// El Admin SDK omite las reglas de seguridad de Firestore: las rutas que
+// escriben datos DEBEN comprobar antes la sesión con `requireAdmin`
+// (src/lib/admin-auth.ts). Nunca llames a productFirestore/blogFirestore
+// para escribir sin esa comprobación.
 import { initializeApp, applicationDefault, getApps } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { slugify } from '@/lib/blog-utils';
@@ -17,6 +20,8 @@ if (!getApps().length) {
 
 const db = getFirestore();
 const storage = getStorage();
+export const adminAuth = getAuth();
+export const adminDb = db;
 const productsCollection = db.collection('products');
 const blogPostsCollection = db.collection('blogPosts');
 const newsletterCollection = db.collection('newsletterSubscribers');

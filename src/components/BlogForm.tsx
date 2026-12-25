@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { BlogPost } from '@/types';
 import { useAdminAuth } from '@/components/AdminAuthWrapper';
-import { ImageUploadService } from '@/lib/firebase-client';
+import { ImageUploadService, getAdminAuthHeaders } from '@/lib/firebase-client';
 import {
   BLOG_CATEGORIES,
   slugify,
@@ -38,7 +38,9 @@ export default function BlogForm({ initial, mode = 'create' }: BlogFormProps) {
   const [featuredImage, setFeaturedImage] = useState(
     initial?.featuredImage || '/images/blog/blog-default.svg'
   );
-  const [status, setStatus] = useState<string>(initial?.status || 'published');
+  // Los artículos nuevos se guardan como borrador por defecto: publicar
+  // debe ser una decisión explícita, no un descuido del formulario.
+  const [status, setStatus] = useState<string>(initial?.status || 'draft');
   const [aiGenerated, setAiGenerated] = useState(Boolean(initial?.aiGenerated));
   const [seoTitle, setSeoTitle] = useState(initial?.seoTitle || '');
   const [seoDescription, setSeoDescription] = useState(initial?.seoDescription || '');
@@ -133,7 +135,10 @@ export default function BlogForm({ initial, mode = 'create' }: BlogFormProps) {
       const url = mode === 'edit' && initial?.id ? `/api/blog/${initial.id}` : '/api/blog';
       const res = await fetch(url, {
         method: mode === 'edit' ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await getAdminAuthHeaders()),
+        },
         body: JSON.stringify(payload),
       });
       const data = await res.json();

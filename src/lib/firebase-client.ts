@@ -18,6 +18,23 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 
+/**
+ * Cabecera Authorization con el token de la sesión del administrador.
+ * Las rutas de escritura del servidor la exigen (ver src/lib/admin-auth.ts).
+ * Si no hay sesión, devuelve un objeto vacío y el servidor responderá 401.
+ */
+export async function getAdminAuthHeaders(): Promise<Record<string, string>> {
+  const user = auth.currentUser;
+  if (!user) return {};
+  try {
+    const token = await user.getIdToken();
+    return { Authorization: `Bearer ${token}` };
+  } catch (error) {
+    console.error('Error obteniendo el token de sesión:', error);
+    return {};
+  }
+}
+
 // Servicio de subida de imágenes
 export class ImageUploadService {
   private bucket = storage;
@@ -34,6 +51,7 @@ export class ImageUploadService {
 
       const response = await fetch('/api/upload-image', {
         method: 'POST',
+        headers: await getAdminAuthHeaders(),
         body: formData,
       });
 

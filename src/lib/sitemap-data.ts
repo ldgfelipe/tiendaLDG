@@ -11,6 +11,9 @@ export const STATIC_PAGES: SitemapEntry[] = [
   { loc: '/products', changefreq: 'daily', priority: 0.9 },
   { loc: '/blog', changefreq: 'daily', priority: 0.9 },
   { loc: '/contact', changefreq: 'monthly', priority: 0.3 },
+  { loc: '/terminos', changefreq: 'yearly', priority: 0.2 },
+  { loc: '/privacidad', changefreq: 'yearly', priority: 0.2 },
+  { loc: '/afiliados', changefreq: 'yearly', priority: 0.2 },
 ];
 
 export async function getProductEntries(): Promise<SitemapEntry[]> {
