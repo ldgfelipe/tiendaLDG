@@ -65,8 +65,14 @@ function ProductTable({ products, loading, onDelete }: ProductTableProps) {
                   Activo
                 </span>
               </td>
-              <td className="px-4 py-3 text-right">
-                <button 
+              <td className="px-4 py-3 text-right whitespace-nowrap">
+                <a
+                  href={`/admin/products/${product.id}/edit`}
+                  className="text-purple-600 hover:text-purple-900 font-medium text-sm mr-4"
+                >
+                  Editar
+                </a>
+                <button
                   onClick={() => onDelete(product.id)}
                   className="text-red-600 hover:text-red-900 font-medium text-sm"
                 >
