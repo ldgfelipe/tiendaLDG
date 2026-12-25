@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { SITE_URL } from '@/lib/seo';
+import Script from 'next/script';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -63,6 +64,16 @@ export default function RootLayout({
     <html lang="es">
       <head />
       <body className={`${inter.variable} font-sans antialiased bg-gradient-to-br from-slate-50 to-indigo-50`}>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-PY56RLZ8ZM"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-PY56RLZ8ZM');`}
+        </Script>
         <Header />
         {children}
         <Footer />
