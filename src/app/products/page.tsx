@@ -3,6 +3,7 @@ import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import SearchBar from '@/components/SearchBar';
 import { productFirestore } from '@/lib/firebase-admin';
+import { matchesSearch, searchableText } from '@/lib/search';
 
 export const metadata: Metadata = {
   title: 'Productos recomendados | TiendaLDG',
@@ -41,13 +42,14 @@ export default async function ProductPage({ searchParams }: ProductPageProps) {
     );
   }
 
-  // Filtrar por búsqueda si se proporciona
+  // Filtrar por búsqueda si se proporciona. Búsqueda por palabras y
+  // sin acentos en título, descripción, keywords, categoría y marca.
   if (searchParams?.search) {
-    const search = searchParams.search.toLowerCase();
-    products = products.filter(p =>
-      p.title.toLowerCase().includes(search) ||
-      p.description?.toLowerCase().includes(search) ||
-      p.seoKeywords?.some(k => k.toLowerCase().includes(search))
+    products = products.filter((p) =>
+      matchesSearch(
+        searchableText(p.title, p.description, p.seoKeywords, p.category, p.brand),
+        searchParams.search!
+      )
     );
   }
 
@@ -122,12 +124,14 @@ export default async function ProductPage({ searchParams }: ProductPageProps) {
               ? 'No se encontraron productos con esos filtros'
               : 'Aún no hay productos disponibles'}
           </p>
-          <a
-            href="/admin/products/new"
-            className="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-full"
-          >
-            Agregar un producto
-          </a>
+          {(searchParams?.category || searchParams?.search) && (
+            <a
+              href="/products"
+              className="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-full"
+            >
+              Ver todos los productos
+            </a>
+          )}
         </div>
       )}
     </div>

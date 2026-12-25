@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Product } from '@/types';
 import { AdminAuthProvider, useAdminAuth } from '@/components/AdminAuthWrapper';
+import { getAdminAuthHeaders } from '@/lib/firebase-client';
 
 interface ProductTableProps {
   products: Product[];
@@ -45,7 +46,15 @@ function ProductTable({ products, loading, onDelete }: ProductTableProps) {
             <tr key={product.id} className="border-b hover:bg-gray-50">
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-gray-200 rounded-lg flex-shrink-0"></div>
+                  <img
+                    src={product.images?.[0] || product.image || '/placeholder-product.jpg'}
+                    alt={product.title}
+                    className="w-12 h-12 object-cover rounded-lg flex-shrink-0"
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = '/placeholder-product.jpg';
+                    }}
+                  />
                   <span className="font-medium text-gray-900">{product.title}</span>
                 </div>
               </td>
@@ -102,7 +111,8 @@ function ProductsContent() {
     if (window.confirm('¿Estás seguro de eliminar este producto?')) {
       try {
         await fetch(`/api/products/${id}`, {
-          method: 'DELETE'
+          method: 'DELETE',
+          headers: await getAdminAuthHeaders(),
         });
         setProducts(products.filter(p => p.id !== id));
       } catch (error) {

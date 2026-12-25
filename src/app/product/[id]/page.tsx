@@ -84,6 +84,8 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
     new Set([...(product.images || []), product.image].filter(Boolean))
   ).map((image) => absoluteUrl(image as string));
 
+  // JSON-LD: moneda MXN y marca real. La disponibilidad solo se afirma
+  // si hay dato de stock; sin stock no se afirma InStock.
   const productJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -92,12 +94,22 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
     image: productImages,
     sku: product.id,
     category: product.category?.[0],
+    ...(product.brand
+      ? { brand: { '@type': 'Brand', name: product.brand } }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: absoluteUrl(`/product/${product.id}`),
-      priceCurrency: 'USD',
+      priceCurrency: 'MXN',
       price: product.price,
-      availability: 'https://schema.org/InStock',
+      ...(typeof product.stock === 'number'
+        ? {
+            availability:
+              product.stock > 0
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+          }
+        : {}),
       itemCondition: 'https://schema.org/NewCondition',
     },
     ...(product.reviewCount > 0
@@ -142,6 +154,12 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
             <div className="flex flex-col">
               <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
                 <span className="font-semibold text-gray-900">{providerLabel}</span>
+                {product.brand && (
+                  <>
+                    <span>•</span>
+                    <span>{product.brand}</span>
+                  </>
+                )}
                 <span>•</span>
                 <span>{product.category?.join(' / ') || 'Producto'}</span>
               </div>

@@ -102,7 +102,7 @@ function LoginForm() {
 
         <div className="mt-6 text-center">
           <p className="text-xs text-gray-500">
-            Usa: admin@tiendaldg.com / password123 (para desarrollo)
+            Acceso restringido al administrador de TiendaLDG.
           </p>
         </div>
       </div>

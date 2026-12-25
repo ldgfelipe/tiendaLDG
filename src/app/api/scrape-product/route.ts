@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/admin-auth';
 
 // Configuración de proveedores de IA GRATIS
 // Puedes configurar aquí tus claves API gratuitas
@@ -90,7 +91,7 @@ function detectProvider(url: string): string {
   if (url.includes('shareasale.com')) return 'shareasale';
   if (url.includes('clickbank.')) return 'clickbank';
   if (url.includes('cj.com')) return 'cj';
-  if (url.includes('mercadolibre.com') || url.includes('merco')) return 'mercadolibre';
+  if (url.includes('mercadolibre.com') || url.includes('mercadolibre') || url.includes('meli.la')) return 'mercadolibre';
   return 'other';
 }
 
@@ -147,6 +148,11 @@ function getContentGenerationPrompt(baseInfo: any, provider: string): string {
 }
 
 export async function POST(request: NextRequest) {
+  // Solo el administrador: esta ruta gasta claves de IA del servidor
+  // (OpenAI/Gemini/Ollama) y la usan únicamente los formularios del admin.
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     const body = await request.json();
     const { url } = body;

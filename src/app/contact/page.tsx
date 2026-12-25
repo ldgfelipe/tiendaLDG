@@ -10,20 +10,33 @@ export default function ContactPage() {
     message: ''
   });
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
-    // Enviar a Firebase Function o API
-    await fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(formData)
-    });
-    
-    setLoading(false);
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    setError(null);
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData)
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'No se pudo enviar el mensaje');
+      }
+
+      setSent(true);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err: any) {
+      setError(err.message || 'No se pudo enviar el mensaje. Inténtalo de nuevo más tarde.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,6 +53,16 @@ export default function ContactPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Formulario */}
         <div className="bg-white rounded-xl shadow-lg p-8">
+          {sent && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg mb-6">
+              ¡Mensaje enviado! Te responderemos lo antes posible a tu correo.
+            </div>
+          )}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+              {error}
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -116,15 +139,13 @@ export default function ContactPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">📧</span>
-                <span>soporte@tiendaldg.com</span>
+                <a href="mailto:soporte@tiendaldg.com" className="text-indigo-600 hover:underline">
+                  soporte@tiendaldg.com
+                </a>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-2xl">🕒</span>
                 <span>Lunes a Viernes 9:00 - 18:00</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">📱</span>
-                <span>+52 123 456 7890</span>
               </div>
             </div>
           </div>

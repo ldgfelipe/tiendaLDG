@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminStorage } from '@/lib/firebase-admin';
+import { requireAdmin } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
 // Sube imágenes al servidor usando el Admin SDK (sin problemas de CORS ni reglas)
+// Solo el administrador puede subir: la subida escribe en el bucket con el
+// Admin SDK y antes era pública para cualquiera.
 export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;

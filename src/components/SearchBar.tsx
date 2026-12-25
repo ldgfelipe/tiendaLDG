@@ -2,63 +2,64 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Product } from '@/types';
-import { AIService } from '@/services/ai-service';
+
+interface SearchSuggestion {
+  type: 'product' | 'post';
+  title: string;
+  subtitle: string;
+  image: string;
+  url: string;
+}
 
 interface SearchBarProps {
   placeholder?: string;
   showSuggestions?: boolean;
 }
 
-export default function SearchBar({ 
-  placeholder = 'Busca productos, artículos o temas...', 
-  showSuggestions = true 
+export default function SearchBar({
+  placeholder = 'Busca productos, artículos o temas...',
+  showSuggestions = true
 }: SearchBarProps) {
   const [query, setQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  const aiService = new AIService();
 
-  // Generar sugerencias inteligentes
+  // Sugerencias reales: productos y artículos publicados que coinciden.
+  // Antes dependían de OpenAI o de un localStorage que nada escribía.
   useEffect(() => {
-    if (query.length < 2) {
+    if (!showSuggestions || query.trim().length < 2) {
       setSuggestions([]);
       return;
     }
 
-    const generateSuggestions = async () => {
+    const fetchSuggestions = async () => {
       setIsSearching(true);
-      
       try {
-        // Obtener keywords IA sugeridas
-        const keywords = await aiService.generateKeywords(query, 'general', 8);
-        setSuggestions([...query.split(' '), ...keywords.slice(0, 5)] as string[]);
+        const res = await fetch(
+          `/api/search/suggest?search=${encodeURIComponent(query.trim())}`
+        );
+        const data = await res.json();
+        setSuggestions(data.suggestions || []);
       } catch (error) {
-        // Fallback a búsqueda local si falla la API
-        const products: Product[] = JSON.parse(localStorage.getItem('products') || '[]');
-        const localSuggestions = products
-          .filter(p => p.title.toLowerCase().includes(query.toLowerCase()))
-          .slice(0, 5)
-          .map(p => p.title.split(' ').slice(0, 3).join(' '));
-        
-        setSuggestions([...query.split(' '), ...localSuggestions]);
+        console.error('Error cargando sugerencias:', error);
+        setSuggestions([]);
+      } finally {
+        setIsSearching(false);
       }
-      
-      setIsSearching(false);
     };
 
-    const timeoutId = setTimeout(generateSuggestions, 500);
+    const timeoutId = setTimeout(fetchSuggestions, 300);
     return () => clearTimeout(timeoutId);
-  }, [query]);
+  }, [query, showSuggestions]);
 
   const handleSearch = (searchTerm: string) => {
     if (!searchTerm.trim()) return;
-    
-    // Redirigir a página de resultados con SEO
-    const searchParams = new URLSearchParams({ q: searchTerm });
+
+    // Parámetro único `search`: es el mismo que usan /products y /search.
+    const searchParams = new URLSearchParams({ search: searchTerm.trim() });
     router.push(`/search?${searchParams.toString()}`);
     setShowDropdown(false);
     setQuery('');
@@ -70,7 +71,6 @@ export default function SearchBar({
     }
   };
 
-  // Bucle visual para input
   return (
     <div className="relative w-full max-w-2xl mx-auto">
       <div className="relative">
@@ -84,7 +84,7 @@ export default function SearchBar({
           onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full px-6 py-4 text-lg rounded-full border-2 border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 shadow-lg"
+          className="w-full px-6 py-4 pl-12 text-lg rounded-full border-2 border-gray-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-300 shadow-lg"
         />
 
         {/* Icono de búsqueda */}
@@ -114,11 +114,11 @@ export default function SearchBar({
             {suggestions.map((suggestion, index) => (
               <button
                 key={index}
-                onClick={() => handleSearch(suggestion)}
+                onClick={() => router.push(suggestion.url)}
                 className="w-full px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors border-b border-gray-100 last:border-b-0"
               >
-                <span className="text-sm font-medium text-gray-900">{suggestion}</span>
-                <span className="text-xs text-gray-400 block">Buscar en nuestra tienda</span>
+                <span className="text-sm font-medium text-gray-900">{suggestion.title}</span>
+                <span className="text-xs text-gray-400 block">{suggestion.subtitle}</span>
               </button>
             ))}
           </div>

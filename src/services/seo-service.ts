@@ -142,6 +142,18 @@ export class SEOService {
 
   // Generar Schema.org para producto
   generateProductSchema(product: any): any {
+    // La marca es la marca real del producto (product.brand). Nunca se
+    // usa el proveedor de afiliado como marca: antes eso ponía
+    // «other» como marca en el JSON-LD. Si no hay marca, se omite.
+    // La moneda es MXN y la disponibilidad solo se afirma si hay dato
+    // de stock; sin stock no se afirma InStock.
+    const availability =
+      typeof product?.stock === 'number'
+        ? product.stock > 0
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock'
+        : undefined;
+
     return {
       '@context': 'https://schema.org/',
       '@type': 'Product',
@@ -149,17 +161,16 @@ export class SEOService {
       'image': product?.image || product?.images?.[0] || '',
       'description': product?.description || '',
       'sku': product?.id || '',
-      'brand': {
-        '@type': 'Brand',
-        'name': product?.affiliateProvider || ''
-      },
+      ...(product?.brand
+        ? { 'brand': { '@type': 'Brand', 'name': product.brand } }
+        : {}),
       'offers': {
         '@type': 'Offer',
         'url': product?.affiliateLink || '',
-        'priceCurrency': 'USD',
+        'priceCurrency': 'MXN',
         'price': product?.price || 0,
         'priceValidUntil': new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        'availability': 'https://schema.org/InStock',
+        ...(availability ? { 'availability': availability } : {}),
         'itemCondition': 'https://schema.org/NewCondition'
       },
       'aggregateRating': {

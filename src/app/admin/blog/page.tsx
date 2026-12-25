@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAdminAuth } from '@/components/AdminAuthWrapper';
 import { BLOG_CATEGORIES } from '@/lib/blog-utils';
+import { getAdminAuthHeaders } from '@/lib/firebase-client';
 
 interface BlogPostItem {
   id?: string;
@@ -57,7 +58,10 @@ export default function AdminBlogPage() {
   const handleDelete = async (id?: string) => {
     if (!id || !window.confirm('¿Estás seguro de eliminar este artículo?')) return;
     try {
-      const res = await fetch(`/api/blog/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/blog/${id}`, {
+        method: 'DELETE',
+        headers: await getAdminAuthHeaders(),
+      });
       const data = await res.json();
       if (data.success) setPosts(posts.filter((p) => p.id !== id));
       else throw new Error(data.error);

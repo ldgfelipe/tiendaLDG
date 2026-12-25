@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blogFirestore } from '@/lib/firebase-admin';
+import { requireAdmin } from '@/lib/admin-auth';
 import { normalizeArticleHtml } from '@/lib/blog-utils';
 
 export const dynamic = 'force-dynamic';
@@ -30,6 +31,9 @@ export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     const body = await request.json();
     delete body.id;
@@ -52,6 +56,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     await blogFirestore.delete(params.id);
     return NextResponse.json({

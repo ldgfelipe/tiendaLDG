@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { blogFirestore } from '@/lib/firebase-admin';
+import { requireAdmin } from '@/lib/admin-auth';
 import { slugify, stripHtml, calculateReadTime, normalizeArticleHtml } from '@/lib/blog-utils';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const admin = await requireAdmin(request);
+  if (admin instanceof NextResponse) return admin;
+
   try {
     const body = await request.json();
 

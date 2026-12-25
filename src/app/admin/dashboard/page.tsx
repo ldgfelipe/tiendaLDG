@@ -174,8 +174,16 @@ export default function AdminDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {products.map((product: any) => (
                 <div key={product.id} className="border rounded-lg overflow-hidden">
-                  <div className="aspect-video bg-gray-200 flex items-center justify-center">
-                    <span className="text-gray-400 text-sm">Sin imagen</span>
+                  <div className="aspect-video bg-gray-100">
+                    <img
+                      src={product.images?.[0] || product.image || '/placeholder-product.jpg'}
+                      alt={product.title}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = '/placeholder-product.jpg';
+                      }}
+                    />
                   </div>
                   <div className="p-4">
                     <h3 className="font-semibold text-gray-900 mb-1">{product.title}</h3>

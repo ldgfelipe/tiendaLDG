@@ -2,9 +2,10 @@
 import { Product } from '@/types';
 
 export class Utils {
-  // Formatear precio con moneda
-  static formatPrice(price: number, currency: string = 'USD'): string {
-    return new Intl.NumberFormat('es-ES', {
+  // Formatear precio con moneda (MXN por defecto: los precios de
+  // TiendaLDG son en pesos mexicanos, no en dólares).
+  static formatPrice(price: number, currency: string = 'MXN'): string {
+    return new Intl.NumberFormat('es-MX', {
       style: 'currency',
       currency
     }).format(price);
