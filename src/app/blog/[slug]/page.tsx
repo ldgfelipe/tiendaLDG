@@ -7,6 +7,7 @@ import { absoluteUrl } from '@/lib/seo';
 import BlogCard from '@/components/BlogCard';
 import ProductCard from '@/components/ProductCard';
 import AadsBanner from '@/components/AadsBanner';
+import LightningDonation from '@/components/LightningDonation';
 import { BlogPost, Product } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -189,6 +190,7 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
             </section>
           )}
 
+          <LightningDonation />
           <AadsBanner />
         </div>
 
