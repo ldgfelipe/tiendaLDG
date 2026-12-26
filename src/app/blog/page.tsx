@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BlogPost } from '@/types';
 import BlogCard from '@/components/BlogCard';
 import NewsletterForm from '@/components/NewsletterForm';
+import AadsBanner from '@/components/AadsBanner';
 import { blogFirestore } from '@/lib/firebase-admin';
 import { BLOG_CATEGORIES } from '@/lib/blog-utils';
 
@@ -93,6 +94,9 @@ export default async function BlogPage({
           </p>
         </div>
       )}
+
+      {/* Publicidad AADS entre el listado y el newsletter */}
+      <AadsBanner blockId="2467312" />
 
       <section className="mt-16 bg-indigo-600 text-white rounded-xl p-8 text-center">
         <h2 className="text-3xl font-bold mb-4">¿Quieres más recomendaciones?</h2>

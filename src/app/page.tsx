@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import SearchBar from '@/components/SearchBar';
+import AadsBanner from '@/components/AadsBanner';
 import { productFirestore } from '@/lib/firebase-admin';
 
 export const dynamic = 'force-dynamic'; // Cargar productos guardados en cada petición
@@ -99,6 +100,11 @@ export default async function Home() {
               ))}
             </div>
           </section>
+
+          {/* Publicidad AADS entre secciones */}
+          <div className="container mx-auto px-4 pb-4">
+            <AadsBanner blockId="2467312" className="" />
+          </div>
 
           {/* Most Popular */}
           <section className="bg-white py-20">

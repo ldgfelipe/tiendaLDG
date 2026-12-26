@@ -1,20 +1,27 @@
-// Bloque de anuncios AADS (ID 2466439, "TiendaLDG blog").
+// Bloque de anuncios AADS reutilizable.
+// Bloques: 2467312 home/listados, 2467313 ficha de producto,
+// 2467314 blog arriba y 2466439 blog abajo (predeterminado).
 // Filtros activos en AADS: sin inversiones/cripto, apuestas, NSFW ni HYIP.
-// Se muestra solo al final de los artículos del blog, etiquetado como publicidad,
-// para no competir con los botones de compra de afiliado.
-export default function AadsBanner() {
+// Siempre etiquetado como publicidad y lejos de los botones de compra
+// de afiliado, para no competir con ellos.
+export default function AadsBanner({
+  blockId = '2466439',
+  className = 'mt-12',
+}: {
+  blockId?: string;
+  className?: string;
+}) {
   return (
-    <section aria-label="Publicidad" className="mt-12">
+    <section aria-label="Publicidad" className={className}>
       <p className="text-xs uppercase tracking-wide text-gray-400 text-center mb-2">
         Publicidad
       </p>
       <div
-        id="frame"
         style={{ width: '100%', margin: 'auto', position: 'relative', zIndex: 99998 }}
       >
         <iframe
-          data-aa="2466439"
-          src="//acceptable.a-ads.com/2466439/?size=Adaptive"
+          data-aa={blockId}
+          src={`//acceptable.a-ads.com/${blockId}/?size=Adaptive`}
           title="Publicidad"
           loading="lazy"
           style={{
