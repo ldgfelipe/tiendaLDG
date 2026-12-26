@@ -25,6 +25,11 @@ export const metadata: Metadata = {
     'moda',
     'recomendaciones IA',
   ],
+  icons: {
+    icon: [{ url: '/logo.svg', type: 'image/svg+xml' }],
+    shortcut: ['/logo.svg'],
+    apple: [{ url: '/logo.svg', type: 'image/svg+xml' }],
+  },
   openGraph: {
     type: 'website',
     locale: 'es_ES',
