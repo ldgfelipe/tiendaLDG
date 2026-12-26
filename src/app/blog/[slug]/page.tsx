@@ -140,6 +140,11 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
         </div>
       </header>
 
+      {/* Publicidad AADS arriba del artículo, tras título e introducción */}
+      <div className="max-w-3xl mx-auto mb-10">
+        <AadsBanner blockId="2467314" className="" />
+      </div>
+
       {typedPost.featuredImage && (
         <div className="max-w-4xl mx-auto mb-10 rounded-xl overflow-hidden shadow-lg">
           <img

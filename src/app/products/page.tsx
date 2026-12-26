@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Product } from '@/types';
 import ProductCard from '@/components/ProductCard';
 import SearchBar from '@/components/SearchBar';
+import AadsBanner from '@/components/AadsBanner';
 import { productFirestore } from '@/lib/firebase-admin';
 import { matchesSearch, searchableText } from '@/lib/search';
 
@@ -134,6 +135,9 @@ export default async function ProductPage({ searchParams }: ProductPageProps) {
           )}
         </div>
       )}
+
+      {/* Publicidad AADS al final del listado */}
+      <AadsBanner blockId="2467312" />
     </div>
   );
 }

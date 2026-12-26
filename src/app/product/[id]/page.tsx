@@ -6,6 +6,7 @@ import { productFirestore } from '@/lib/firebase-admin';
 import { absoluteUrl } from '@/lib/seo';
 import { stripHtml } from '@/lib/blog-utils';
 import AffiliateButton from '@/components/AffiliateButton';
+import AadsBanner from '@/components/AadsBanner';
 import ProductImage from '@/components/ProductImage';
 import { AffiliateService } from '@/services/affiliate-service';
 
@@ -221,6 +222,9 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   <div dangerouslySetInnerHTML={{ __html: product.description }} />
                 </div>
               )}
+
+              {/* Publicidad AADS debajo de la descripción, lejos del botón de compra */}
+              <AadsBanner blockId="2467313" className="mt-8" />
             </div>
           </div>
 
