@@ -8,6 +8,7 @@ import { stripHtml } from '@/lib/blog-utils';
 import AffiliateButton from '@/components/AffiliateButton';
 import AadsBanner from '@/components/AadsBanner';
 import ProductImage from '@/components/ProductImage';
+import ShareButtons from '@/components/ShareButtons';
 import { AffiliateService } from '@/services/affiliate-service';
 
 export const dynamic = 'force-dynamic';
@@ -183,6 +184,12 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
                   </span>
                 </div>
               )}
+
+              <ShareButtons
+                url={absoluteUrl(`/product/${product.id}`)}
+                title={product.title}
+                className="mb-6"
+              />
 
               {/* LINK DE REFERIDO - lugar principal */}
               <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-200 rounded-lg p-5 mb-6">
