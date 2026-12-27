@@ -8,6 +8,7 @@ import BlogCard from '@/components/BlogCard';
 import ProductCard from '@/components/ProductCard';
 import AadsBanner from '@/components/AadsBanner';
 import LightningDonation from '@/components/LightningDonation';
+import ShareButtons from '@/components/ShareButtons';
 import { BlogPost, Product } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -138,6 +139,11 @@ export default async function BlogArticlePage({ params }: { params: { slug: stri
           <span>•</span>
           <span>{typedPost.readTime || 1} min de lectura</span>
         </div>
+        <ShareButtons
+          url={absoluteUrl(`/blog/${typedPost.slug}`)}
+          title={typedPost.title}
+          className="mt-5 justify-center"
+        />
       </header>
 
       {/* Publicidad AADS arriba del artículo, tras título e introducción */}
