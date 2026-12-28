@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import Header from '@/components/Header';
+import SponsorBanner from '@/components/SponsorBanner';
 import Footer from '@/components/Footer';
 import { SITE_URL } from '@/lib/seo';
 import Script from 'next/script';
@@ -80,6 +81,7 @@ gtag('js', new Date());
 gtag('config', 'G-PY56RLZ8ZM');`}
         </Script>
         <Header />
+        <SponsorBanner />
         {children}
         <Footer />
       </body>
