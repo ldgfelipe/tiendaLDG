@@ -48,6 +48,17 @@ function serialize(doc: any) {
   return { id: doc.id, ...serializeValues(doc.data() || {}) };
 }
 
+
+// Firestore rechaza valores undefined: se omiten antes de guardar
+// (p. ej. stock o brand cuando el alta de producto no los manda).
+function stripUndefined<T extends Record<string, any>>(obj: T): T {
+  const clean: Record<string, any> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (value !== undefined) clean[key] = value;
+  }
+  return clean as T;
+}
+
 export const productFirestore = {
   async create(productData: any) {
     const id = productData.id || Date.now().toString();
@@ -60,7 +71,7 @@ export const productFirestore = {
       clickCount: productData.clickCount || 0,
     };
     delete (product as any).lastUpdated; // Evitar conflictos con Date serializado
-    await docRef.set(product);
+    await docRef.set(stripUndefined(product));
     return product;
   },
 
@@ -112,7 +123,7 @@ export const blogFirestore = {
       updatedAt: now,
     };
     delete post.lastUpdated;
-    await docRef.set(post);
+    await docRef.set(stripUndefined(post));
     return serializeValues(post);
   },
 
